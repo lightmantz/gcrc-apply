@@ -1,92 +1,69 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Http\Request;
 
-// dashboard pages
-Route::get('/', function () {
-    return redirect()->route('ecommerce');
-})->name('dashboard');
+use App\Http\Controllers\PublicApplicationController;
+use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\ApplicationController;
+use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\Admin\SettingController;
+use App\Http\Controllers\Admin\LogController;
 
-Route::get('/ecommerce', function () {
-    return view('pages.dashboard.ecommerce', ['title' => 'E-commerce Dashboard']);
-})->name('ecommerce');
+// ══════════════════════════════════════════════════════════════════
+// Public
+// ══════════════════════════════════════════════════════════════════
+Route::get('/', fn () => redirect()->route('apply'));
 
-// calendar pages
-Route::get('/calendar', function () {
-    return view('pages.calendar', ['title' => 'Calendar']);
-})->name('calendar');
+Route::get('/apply',                [PublicApplicationController::class, 'create'])->name('apply');
+Route::post('/apply',               [PublicApplicationController::class, 'store'])->name('apply.store');
+Route::get('/apply/success/{code}', [PublicApplicationController::class, 'success'])->name('apply.success');
+Route::get('/track',                [PublicApplicationController::class, 'trackForm'])->name('track');
+Route::post('/track',               [PublicApplicationController::class, 'trackStatus'])->name('track.status');
 
-// profile pages
-Route::get('/profile', function () {
-    return view('pages.profile', ['title' => 'Profile']);
-})->name('profile');
+// ══════════════════════════════════════════════════════════════════
+// Auth
+// ══════════════════════════════════════════════════════════════════
+Route::middleware('guest')->group(function () {
+    Route::get('/login', fn () => view('auth.login'))->name('login');
+    Route::post('/login', function (Request $request) {
+        $credentials = $request->validate([
+            'email'    => 'required|email',
+            'password' => 'required|string',
+        ]);
 
-// form pages
-Route::get('/form-elements', function () {
-    return view('pages.forms.form-elements', ['title' => 'Form Elements']);
-})->name('form-elements');
+        if (Auth::attempt($credentials, $request->boolean('remember'))) {
+            $request->session()->regenerate();
+            return redirect()->intended(route('admin.dashboard'));
+        }
 
-// tables pages
-Route::get('/basic-tables', function () {
-    return view('pages.tables.basic-tables', ['title' => 'Basic Tables']);
-})->name('basic-tables');
+        return back()
+            ->withErrors(['email' => 'Barua pepe au nenosiri si sahihi.'])
+            ->onlyInput('email');
+    })->name('login.attempt');
+});
 
-// pages
-Route::get('/blank', function () {
-    return view('pages.pages.blank', ['title' => 'Blank']);
-})->name('blank');
+Route::post('/logout', function (Request $request) {
+    Auth::logout();
+    $request->session()->invalidate();
+    $request->session()->regenerateToken();
+    return redirect()->route('login');
+})->middleware('auth')->name('logout');
 
-// error pages
-Route::get('/error-404', function () {
-    return view('pages.errors.error-404', ['title' => 'Error 404']);
-})->name('error-404');
+// ══════════════════════════════════════════════════════════════════
+// Admin
+// ══════════════════════════════════════════════════════════════════
+Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
-// chart pages
-Route::get('/line-chart', function () {
-    return view('pages.chart.line-chart', ['title' => 'Line Chart']);
-})->name('line-chart');
+    Route::resource('applications', ApplicationController::class)->only(['index', 'show', 'destroy']);
+    Route::post('applications/{application}/approve', [ApplicationController::class, 'approve'])->name('applications.approve');
+    Route::post('applications/{application}/reject',  [ApplicationController::class, 'reject'])->name('applications.reject');
+    Route::get('applications/{application}/pdf',      [ApplicationController::class, 'downloadPdf'])->name('applications.pdf');
 
-Route::get('/bar-chart', function () {
-    return view('pages.chart.bar-chart', ['title' => 'Bar Chart']);
-})->name('bar-chart');
-
-// authentication pages
-Route::get('/signin', function () {
-    return view('pages.auth.signin', ['title' => 'Sign In']);
-})->name('signin');
-
-Route::get('/signup', function () {
-    return view('pages.auth.signup', ['title' => 'Sign Up']);
-})->name('signup');
-
-Route::post('/logout', function () {
-    return redirect()->route('signin');
-})->name('logout');
-
-// ui elements pages
-Route::get('/alerts', function () {
-    return view('pages.ui-elements.alerts', ['title' => 'Alerts']);
-})->name('alerts');
-
-Route::get('/avatars', function () {
-    return view('pages.ui-elements.avatars', ['title' => 'Avatars']);
-})->name('avatars');
-
-Route::get('/badge', function () {
-    return view('pages.ui-elements.badge', ['title' => 'Badges']);
-})->name('badge');
-
-Route::get('/buttons', function () {
-    return view('pages.ui-elements.buttons', ['title' => 'Buttons']);
-})->name('buttons');
-
-Route::get('/images', function () {
-    return view('pages.ui-elements.images', ['title' => 'Images']);
-})->name('images');
-
-Route::get('/videos', function () {
-    return view('pages.ui-elements.videos', ['title' => 'Videos']);
-})->name('videos');
-
-// legacy URLs
-Route::redirect('/badges', '/badge');
+    Route::resource('users', UserController::class);
+    Route::get('settings', [SettingController::class, 'edit'])->name('settings.edit');
+    Route::put('settings', [SettingController::class, 'update'])->name('settings.update');
+    Route::get('logs',     [LogController::class, 'index'])->name('logs.index');
+});
