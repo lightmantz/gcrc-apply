@@ -138,18 +138,23 @@
 
 <body>
 
-
-
-    <div class="min-h-screen xl:flex sidebar-expanded" x-data :class="{ 'sidebar-expanded': $store.sidebar.isExpanded || $store.sidebar.isHovered || $store.sidebar.isMobileOpen }">
+    {{-- The parent wrapper uses xl:flex to sit side-by-side --}}
+    <div class="min-h-screen xl:flex" x-data :class="{ 'sidebar-expanded': $store.sidebar.isExpanded || $store.sidebar.isHovered || $store.sidebar.isMobileOpen }">
         @include('layouts.backdrop')
         @include('layouts.sidebar')
 
-        {{-- transition-all duration-300 ease-in-out --}}
-        <div class="flex-1 min-w-0 ml-0 ltr:xl:ml-[90px] rtl:xl:ml-0 rtl:xl:mr-[90px] [.sidebar-expanded_&]:ltr:xl:ml-[290px] [.sidebar-expanded_&]:rtl:xl:ml-0 [.sidebar-expanded_&]:rtl:xl:mr-[290px] transition-all duration-300 ease-in-out">
+        {{-- The content wrapper is flex-1 (takes remaining space) and w-full --}}
+        {{-- We keep the margin shifts ONLY on this wrapper so it doesn't create a gap --}}
+        <div class="flex-1 min-w-0 w-full transition-all duration-300 ease-in-out
+                    ltr:xl:ml-[90px] rtl:xl:mr-[90px] 
+                    [.sidebar-expanded_&]:ltr:xl:ml-[290px] [.sidebar-expanded_&]:rtl:xl:mr-[290px]">
+            
             <!-- app header start -->
             @include('layouts.app-header')
             <!-- app header end -->
-            <div class="p-4 mx-auto max-w-(--breakpoint-2xl) md:p-6">
+            
+            {{-- Removed mx-auto and max-w so content stretches perfectly --}}
+            <div class="p-4 md:p-6 w-full">
                 @yield('content')
             </div>
         </div>
