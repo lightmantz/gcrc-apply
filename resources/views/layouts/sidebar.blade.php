@@ -1,6 +1,6 @@
 <aside
-    :class="sidebarToggle ? 'translate-x-0' : '-translate-x-full'"
-    class="absolute left-0 top-0 z-9999 flex h-screen w-72.5 flex-col overflow-y-hidden bg-black duration-300 ease-linear dark:bg-boxdark lg:static lg:translate-x-0"
+    :class="$store.sidebar.isMobileOpen ? 'translate-x-0' : '-translate-x-full'"
+    class="absolute left-0 top-0 z-9999 flex h-screen w-[290px] flex-col overflow-y-hidden bg-black duration-300 ease-linear dark:bg-boxdark lg:static lg:translate-x-0"
 >
     {{-- Brand --}}
     <div class="flex items-center justify-between gap-2 px-6 py-5.5 lg:py-6.5">
@@ -9,8 +9,9 @@
             <span class="text-gray-400 text-xs">Admin</span>
         </a>
 
+        {{-- Mobile Close/Toggle Button --}}
         <button
-            @click="sidebarToggle = !sidebarToggle"
+            @click="$store.sidebar.setMobileOpen(false)"
             class="block lg:hidden text-white"
         >
             <svg class="fill-current" width="20" height="20" viewBox="0 0 20 20">

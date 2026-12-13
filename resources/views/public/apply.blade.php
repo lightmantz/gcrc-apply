@@ -520,7 +520,8 @@
             </div>
         </section>
 
-        {{-- ═══════════════════════════════════════════════════════════
+        
+                {{-- ═══════════════════════════════════════════════════════════
              STEP 8 — Nyaraka na Ridhaa
              ═══════════════════════════════════════════════════════════ --}}
         <section x-show="step === 8" x-transition class="space-y-4">
@@ -543,18 +544,18 @@
                 <p class="font-semibold mb-2">Ridhaa zinazohitajika:</p>
                 <label class="block mb-2">
                     <input type="checkbox" name="consent_assessment" value="1"
-                           @checked(old('consent_assessment')) required>
-                    Naruhusu wataalamu wa Gabriella kufanya tathmini ya awali. *
+                           @checked(old('consent_assessment'))>
+                    Naruhusu wataalamu wa Gabriella kufanya tathmini ya awali.
                 </label>
                 <label class="block mb-2">
                     <input type="checkbox" name="consent_data_processing" value="1"
-                           @checked(old('consent_data_processing')) required>
-                    Ninaelewa taarifa zitahifadhiwa kwa siri na kutumika kwa huduma. *
+                           @checked(old('consent_data_processing'))>
+                    Ninaelewa taarifa zitahifadhiwa kwa siri na kutumika kwa huduma.
                 </label>
                 <label class="block mb-2">
                     <input type="checkbox" name="consent_emergency_contact" value="1"
-                           @checked(old('consent_emergency_contact')) required>
-                    Ninaruhusu mawasiliano ya dharura kwa watu niliowataja. *
+                           @checked(old('consent_emergency_contact'))>
+                    Ninaruhusu mawasiliano ya dharura kwa watu niliowataja.
                 </label>
             </div>
 
@@ -569,8 +570,8 @@
             </div>
 
             <div>
-                <label class="block mb-1 text-sm font-medium">Jina la mzazi/mlezi (kama sahihi) *</label>
-                <input type="text" name="guardian_signature_name" value="{{ old('guardian_signature_name') }}" required
+                <label class="block mb-1 text-sm font-medium">Jina la mzazi/mlezi (kama sahihi)</label>
+                <input type="text" name="guardian_signature_name" value="{{ old('guardian_signature_name') }}"
                        class="border rounded p-2 w-full">
             </div>
 
