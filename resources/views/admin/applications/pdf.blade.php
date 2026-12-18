@@ -5,7 +5,7 @@
     <title>Fomu ya Maombi — {{ $application->tracking_code }}</title>
     <style>
         @page {
-            margin: 110px 40px 70px 40px;
+            margin: 115px 40px 70px 40px;
         }
         body {
             font-family: DejaVu Sans, sans-serif;
@@ -14,18 +14,23 @@
             line-height: 1.35;
         }
 
-        /* Running header & footer */
+        /* Running header */
         header {
             position: fixed;
-            top: -95px;
+            top: -100px;
             left: 0;
             right: 0;
-            height: 95px;
+            height: 100px;
             border-bottom: 1px solid #d1d5db;
-            padding-bottom: 6px;
+            padding-bottom: 8px;
         }
         header table { width: 100%; border-collapse: collapse; }
         header td { vertical-align: middle; border: none; padding: 0; }
+
+        .brand-logo-img {
+            height: 58px;
+            width: auto;
+        }
         .brand-logo {
             font-size: 15px;
             font-weight: bold;
@@ -38,7 +43,7 @@
         }
         .org-title {
             text-align: right;
-            font-size: 12px;
+            font-size: 13px;
             font-weight: bold;
             color: #1e3a8a;
         }
@@ -46,8 +51,10 @@
             text-align: right;
             font-size: 8px;
             color: #4b5563;
+            margin-top: 2px;
         }
 
+        /* Running footer */
         footer {
             position: fixed;
             bottom: -45px;
@@ -164,18 +171,6 @@
         .two-col { width: 100%; }
         .two-col td { width: 50%; border: none; padding: 1px 4px 1px 0; vertical-align: top; }
 
-        .blank-line {
-            display: inline-block;
-            border-bottom: 1px solid #6b7280;
-            min-width: 180px;
-            padding: 0 4px;
-        }
-        .blank-line-full {
-            border-bottom: 1px solid #6b7280;
-            height: 16px;
-            margin: 4px 0;
-        }
-
         .page-break {
             page-break-after: always;
         }
@@ -184,7 +179,6 @@
         }
         .bold { font-weight: bold; }
         .muted { color: #6b7280; }
-        .selected { font-weight: bold; color: #111827; }
     </style>
 </head>
 <body>
@@ -192,12 +186,21 @@
 {{-- ══════════════════════════════════════════════════════════════
      RUNNING HEADER (appears on every page)
      ══════════════════════════════════════════════════════════════ --}}
+@php
+    $logoPath = public_path('images/gabbie-logo.png');
+    $hasLogo  = file_exists($logoPath);
+@endphp
+
 <header>
     <table>
         <tr>
             <td style="width: 32%;">
-                <div class="brand-logo">Gabriella</div>
-                <div class="brand-sub">Rehab Centre</div>
+                @if($hasLogo)
+                    <img src="{{ $logoPath }}" class="brand-logo-img" alt="Gabriella">
+                @else
+                    <div class="brand-logo">Gabriella</div>
+                    <div class="brand-sub">Rehab Centre</div>
+                @endif
             </td>
             <td style="width: 68%;">
                 <div class="org-title">GABRIELLA CHILDREN'S REHABILITATION CENTRE</div>
