@@ -116,11 +116,21 @@ class ApplicationController extends Controller
     {
         $channel = $application->notification_preference;
 
-        if ($application->guardian_email) {
-            Notification::route('mail', $application->guardian_email)
-                ->notify(new ApplicationStatusNotification($application, $status));
-        }
+        try {
+            // Only attempt to send if the email is present AND valid
+            if ($application->guardian_email && filter_var($application->guardian_email, FILTER_VALIDATE_EMAIL)) {
+                Notification::route('mail', $application->guardian_email)
+                    ->notify(new ApplicationStatusNotification($application, $status));
+            } elseif ($application->guardian_email) {
+                \Log::warning("Skipped email notification for {$application->tracking_code}: Invalid email '{$application->guardian_email}'");
+            }
 
-        \Log::info("Notify applicant {$application->guardian_phone} via {$channel}: application {$application->tracking_code} was {$status}");
+            // Log the SMS/WhatsApp intent
+            \Log::info("Notify applicant {$application->guardian_phone} via {$channel}: application {$application->tracking_code} was {$status}");
+
+        } catch (\Throwable $e) {
+            // Catch any mail/SMTP failure so approval never breaks
+            \Log::warning("Failed to notify applicant for {$application->tracking_code}: {$e->getMessage()}");
+        }
     }
 }
